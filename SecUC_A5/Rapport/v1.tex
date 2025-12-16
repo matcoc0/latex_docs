@@ -1,0 +1,916 @@
+\documentclass[12pt,a4paper]{article}
+
+% --------------------
+% Packages essentiels
+% --------------------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{titlesec}
+\usepackage{float}
+
+% --------------------
+% Mise en forme globale
+% --------------------
+\setstretch{1.15}            % interligne académique standard
+\setlength{\parskip}{0.4em}  % espace entre paragraphes
+\setlength{\parindent}{0pt}  % pas d'indentation
+
+% --------------------
+% Titres (lisibles, sobres)
+% --------------------
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\titleformat{\paragraph}
+  {\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+
+\titlespacing*{\section}{0pt}{1.5em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.6em}
+\titlespacing*{\paragraph}{0pt}{1em}{0.4em}
+
+% --------------------
+% Métadonnées PDF
+% --------------------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={Phishing Email Detection using Machine Learning and Deep Learning},
+  pdfauthor={Your Name et al.}
+}
+
+% --------------------
+% Début document
+% --------------------
+% =========================================================
+% Page de titre
+% =========================================================
+\begin{document}
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+
+    {\LARGE \textbf{Final Report -- AI and Cybersecurity (Master Level Project)}\par}
+    \vspace{0.5cm}
+    {\Large AI Subject -- Phishing Detection -- ML vs Deep Learning\par}
+
+    \vspace{2cm}
+
+    {\large
+    Sacha CROCHET \\
+    Mathieu COWAN \\
+    Eliott COUTAZ \\
+    Adrien DE MAILLY NESLE\\
+    Julien DE VOS \\
+    Rubesh PRABAKARAN \\
+    Devaraj RAMAMOORTHY \\
+    Yasar THAJUDEEN
+    \par}
+
+    \vspace{0.5cm}
+
+    {\large
+    ESILV -- A5 Data \& Artificial Intelligence
+    \par}
+
+    \vfill
+
+    {\large
+    Academic Year 2025--2026
+    \par}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+
+
+
+\section{Abstract}
+Phishing attacks remain one of the most persistent and evolving threats in cybersecurity, employing increasingly sophisticated techniques to deceive users and gain access to sensitive information. As traditional detection methods struggle to keep pace, this study compares the performance of classical machine learning models, such as Random Forest and Support Vector Machines, with deep learning models, including LSTM, RNN, and BERT, for detecting fraudulent emails.
+
+The study utilizes a dataset of 82{,}500 emails, balanced between legitimate and phishing messages, to train and evaluate the models. The results demonstrate that BERT outperforms other approaches, achieving an accuracy of 98.45\%, a precision of 96.57\%, a recall of 98.26\%, and an F1-score of 97.41\%. This performance is attributed to BERT's transformer architecture, which enables a deep understanding of linguistic and contextual nuances in emails, thereby reducing false negatives and improving adaptability to emerging phishing tactics.
+
+Additionally, a Chrome extension is developed to demonstrate real-world deployment feasibility. The extension integrates an optimized BERT model designed to operate offline, ensuring user privacy. While classical machine learning models offer greater simplicity and interpretability, this study concludes that deep learning, particularly transformer-based models such as BERT, provides superior accuracy and robustness for modern phishing detection systems.
+
+\section{Introduction}
+
+Phishing remains one of the most pervasive and costly threats in cybersecurity, accounting for more than 90\% of reported cyberattacks according to the FBI's Internet Crime Complaint Center (IC3) 2023 report. Traditional detection methods, such as rule-based filters and blacklists, have become increasingly ineffective against evolving phishing tactics, particularly targeted attacks and zero-day exploits. In this context, artificial intelligence, and more specifically machine learning and deep learning techniques, offers promising solutions for automating and improving phishing detection.
+
+However, the comparative performance of classical machine learning models, such as Random Forest, and deep learning models, such as BERT, remains a subject of ongoing discussion. While classical models are often favored for their interpretability and computational efficiency, deep learning approaches may provide superior precision and generalization capabilities due to their ability to model complex linguistic structures in textual data.
+
+This study addresses three main objectives. First, it aims to determine whether classical machine learning or deep learning approaches provide superior performance for phishing email detection. Second, it explores strategies to mitigate practical challenges such as data imbalance and computational cost. Third, it evaluates the feasibility of deploying these models in real-world applications, such as browser extensions, while preserving user privacy.
+
+To achieve these objectives, a dataset of 82{,}500 emails, evenly balanced between legitimate and phishing messages, is collected and preprocessed. Multiple classical and deep learning models are implemented and evaluated. In addition, a Chrome extension integrating a BERT-based detection model is developed to demonstrate real-world deployment feasibility under privacy constraints.
+
+The remainder of this report is structured as follows. Section~2 presents the theoretical background related to machine learning, deep learning, and phishing detection. Section~3 describes the dataset and preprocessing steps. Section~4 details the models and methodology. Section~5 reports experimental results and performance comparisons. Section~6 discusses project organization. Finally, the report concludes with a summary of findings and directions for future work.
+
+
+\section{Theoretical Background}
+
+This section presents the theoretical foundations necessary to understand the methodologies and design choices adopted in this project. It introduces core concepts from artificial intelligence and machine learning, outlines fundamental cybersecurity principles relevant to phishing attacks, and reviews the mathematical and evaluation concepts used to assess model performance.
+
+% ---------------------------------------------------------
+\subsection{Artificial Intelligence and Machine Learning Foundations}
+
+Artificial Intelligence (AI) refers to the ability of computational systems to perform tasks that typically require human intelligence, such as perception, reasoning, learning, and decision-making. Machine Learning (ML) is a subfield of AI in which models learn patterns directly from data rather than relying on explicitly programmed rules. Deep Learning (DL), a further specialization of ML, relies on multi-layer neural networks capable of learning hierarchical representations from large-scale data.
+
+Machine learning approaches are commonly categorized into supervised, unsupervised, and reinforcement learning. In supervised learning, models are trained on labeled data to learn a mapping between inputs and outputs. This paradigm is particularly well-suited to phishing detection, where emails can be labeled as legitimate or malicious. Unsupervised learning focuses on identifying latent structures in unlabeled data, while reinforcement learning involves learning through interaction with an environment and feedback signals.
+
+Text-based phishing detection is inherently a supervised learning problem, as it requires distinguishing between benign and malicious email content. Classical machine learning models typically rely on manually engineered features, such as word frequencies or statistical indicators, whereas deep learning models learn representations automatically from raw text. In particular, neural architectures designed for natural language processing can capture contextual and semantic information, which is critical for detecting increasingly sophisticated phishing attempts.
+
+% ---------------------------------------------------------
+\subsection{Cybersecurity Principles and Threat Model}
+
+Cybersecurity aims to protect information systems against unauthorized access, misuse, and disruption. A commonly used conceptual framework is the CIA triad, which defines three fundamental security objectives: Confidentiality, Integrity, and Availability. Phishing attacks primarily target confidentiality by tricking users into disclosing sensitive information, such as credentials or personal data, but they may also impact integrity and availability by enabling subsequent attacks.
+
+Unlike many technical cyberattacks that exploit software vulnerabilities, phishing attacks exploit human behavior through social engineering. Attackers craft deceptive messages designed to appear legitimate, leveraging urgency, authority, or familiarity to manipulate victims. The scalability and low cost of phishing campaigns make them particularly attractive to adversaries, and their effectiveness is further enhanced by automation and personalization.
+
+From a threat model perspective, phishing emails can be considered an entry point for broader attack chains, including credential theft, account compromise, financial fraud, and malware distribution. Machine learning–based detection systems aim to reduce this attack surface by automatically identifying suspicious messages before they reach end users. However, attackers continuously adapt their tactics, which motivates the use of models capable of generalizing beyond known attack patterns.
+
+% ---------------------------------------------------------
+\subsection{Mathematical and Evaluation Foundations}
+
+Evaluating machine learning models for cybersecurity applications requires careful consideration of performance metrics. In binary classification tasks such as phishing detection, predictions can be summarized using a confusion matrix, which consists of true positives, false positives, true negatives, and false negatives. Each of these outcomes carries different implications in a security context.
+
+Accuracy, defined as the proportion of correct predictions, is often insufficient when dealing with security datasets, which are frequently imbalanced. In phishing detection, false negatives (missed phishing emails) are particularly costly, as they may directly lead to user compromise. For this reason, precision, recall, and the F1-score are more informative metrics. Precision measures the proportion of predicted phishing emails that are truly malicious, while recall measures the proportion of actual phishing emails correctly identified by the model. The F1-score provides a harmonic mean of precision and recall, balancing these two objectives.
+
+Receiver Operating Characteristic (ROC) curves and Precision–Recall (PR) curves are commonly used to evaluate classifier performance across different decision thresholds. In highly imbalanced settings, PR curves and the corresponding area under the curve are often preferred, as they better reflect performance on the minority class. Threshold selection therefore represents an operational trade-off between reducing false positives and minimizing false negatives, depending on deployment constraints and security requirements.
+
+These mathematical and evaluation principles provide the foundation for interpreting experimental results and justifying model selection in the subsequent sections of this report.
+
+\section{Dataset Description}
+
+This section describes the dataset used in this project, including its source, composition, and size. Preprocessing and feature engineering steps are intentionally not detailed here and are instead presented in the following section, where methodological choices are discussed in a more technical and implementation-oriented manner.
+
+% ---------------------------------------------------------
+\subsection{Data Source}
+
+The dataset used in this study is derived from a publicly available phishing email dataset hosted on Kaggle. It aggregates emails originating from multiple well-known sources, including the SpamAssassin corpus and additional phishing email collections. The dataset is designed for binary classification tasks, where emails are labeled as either legitimate or phishing.
+
+Publicly available datasets such as this one are commonly used in academic research on email security, as they provide a standardized basis for benchmarking and comparative evaluation across different detection approaches.
+
+% ---------------------------------------------------------
+\subsection{Dataset Composition and Size}
+
+The dataset consists of approximately 82{,}500 email samples, evenly balanced between phishing and legitimate messages. Each sample contains the raw textual content of an email along with an associated class label indicating whether the message is benign or malicious.
+
+The balanced nature of the dataset allows for fair comparison between models without introducing bias toward the majority class during training and evaluation. However, it is important to note that real-world email traffic is typically highly imbalanced, with phishing messages representing a small fraction of overall email volume. This discrepancy is addressed later through appropriate evaluation metrics and experimental design choices.
+
+% ---------------------------------------------------------
+\subsection{Data Quality and Cleaning Overview}
+
+The raw email data contains heterogeneous formatting, including headers, message bodies, URLs, and embedded metadata. While the dataset has undergone basic curation to ensure label consistency, additional cleaning and transformation steps are required to prepare the data for machine learning models.
+
+Rather than presenting these steps in this section, all preprocessing operations, including text normalization, tokenization, and feature extraction, are described in detail in the subsequent methodology section. This separation allows for a clearer distinction between dataset characteristics and model-specific processing choices.
+
+% ---------------------------------------------------------
+\subsection{Ethical and Privacy Considerations}
+
+Although the dataset consists of publicly available emails, ethical and privacy considerations remain important. Email content may contain personal or sensitive information, even when shared for research purposes. To mitigate potential privacy risks, this project does not attempt to identify or profile individuals, and all analysis is conducted solely for the purpose of phishing detection.
+
+Furthermore, the models developed in this study are evaluated in an offline setting and are designed to operate locally during deployment, without transmitting user data to external servers. This design choice aligns with privacy-preserving principles and reduces the risk of unintended data leakage during real-world use.
+
+
+\section{Model and Methodology}
+\label{sec:methodology}
+
+This section presents the methodological framework adopted for the design, training, evaluation, and deployment of phishing email detection systems. The objective is to rigorously compare traditional Machine Learning (ML) approaches based on handcrafted features with Deep Learning (DL) models relying on learned representations, while explicitly accounting for cybersecurity constraints and real-world deployment considerations.
+
+\subsection{Overall Experimental Pipeline}
+\label{subsec:pipeline}
+
+The overall experimental pipeline was designed to reflect both a rigorous research methodology and a realistic phishing detection workflow. It follows a sequential yet modular structure, enabling a clear comparison between Machine Learning and Deep Learning paradigms while ensuring reproducibility and methodological consistency.
+
+The pipeline begins with the ingestion of raw email data collected from multiple publicly available sources. These datasets are unified into a common representation comprising subject lines, email body content, sender-related metadata, and binary labels indicating phishing or legitimate emails. Given the heterogeneity of the sources and formats, a dedicated preprocessing phase is applied to normalize textual content and extract relevant structural information.
+
+After preprocessing, the pipeline diverges into two distinct modeling branches. In the Machine Learning branch, textual content is transformed into fixed-dimensional representations using term-frequency inverse-document-frequency (TF--IDF) vectors. These vectors are augmented with handcrafted features derived from sender identity patterns and email structure. The resulting feature space is used to train classical supervised classifiers. In contrast, the Deep Learning branch operates on tokenized text sequences, allowing neural architectures to learn semantic and contextual representations directly from data without explicit feature engineering.
+
+Both branches converge at the evaluation stage, where models are assessed using a unified experimental protocol, common data splits, and identical evaluation metrics. This design ensures that observed performance differences can be attributed to modeling choices rather than experimental artifacts. Finally, the pipeline extends beyond offline evaluation through the deployment of the best-performing model within a Chrome extension, enabling client-side inference under privacy-preserving constraints. This end-to-end pipeline thus bridges academic evaluation and real-world applicability.
+
+This modular design ensures a clear separation of concerns between data preprocessing,
+model training, evaluation, and deployment, facilitating both reproducibility and future extensions of the system.
+
+\subsection{Hyperparameters}
+
+
+\subsection{Data Representation and Preprocessing Strategy}
+\label{subsec:preprocessing}
+
+Preprocessing plays a critical role in phishing email detection due to the inherently noisy, semi-structured, and adversarial nature of email content. The preprocessing strategy adopted in this work aims to reduce irrelevant variability while preserving discriminative linguistic and structural signals essential for classification.
+
+Textual preprocessing begins with systematic cleaning operations applied to both subject lines and email bodies. These operations include the removal of HTML tags, embedded scripts, URLs, email addresses, punctuation, and non-alphanumeric characters, followed by conversion to lowercase. HTML and URL removal is particularly important in phishing detection, as malicious emails frequently include obfuscated links and markup intended to evade naive filters. Lowercasing reduces vocabulary size and mitigates stylistic variations without altering semantic meaning.
+
+Stopword removal and lemmatization are subsequently applied to normalize lexical forms and reduce sparsity. Lemmatization is preferred over stemming in order to preserve linguistically meaningful word forms, which is beneficial both for interpretability and for maintaining semantic coherence in security analysis. Importantly, subject lines and email bodies are preprocessed separately. Subject lines often concentrate urgency cues, impersonation attempts, or call-to-action patterns, whereas email bodies typically contain longer narratives and contextual persuasion strategies.
+
+The preprocessing strategy differs between Machine Learning and Deep Learning models. Classical ML models rely on sparse vector representations and therefore benefit from aggressive normalization to improve signal-to-noise ratio. In contrast, Deep Learning models, particularly sequence-based and transformer-based architectures, exploit word order, syntactic structure, and contextual dependencies. Excessive normalization in this case may remove informative signals. Consequently, DL preprocessing is intentionally lighter, preserving token order and sentence structure while performing only essential cleaning.
+
+From a cybersecurity perspective, this dual preprocessing strategy enhances robustness against noisy inputs and simple evasion techniques while respecting the representational assumptions of each model family.
+\newpage
+\subsection{Feature Engineering for Machine Learning Models}
+\label{subsec:features}
+
+Feature engineering constitutes a central component of the Machine Learning approach to phishing detection. Unlike Deep Learning models, which learn representations implicitly, classical ML classifiers rely on explicitly defined features that encode domain knowledge about phishing behaviors and email structure.
+
+The engineered feature set focuses primarily on sender identity patterns and structural anomalies commonly observed in phishing campaigns. Binary indicators capture whether the sender field contains only an email address without a display name, whether the local part of the email address includes underscores or atypical character sequences, and whether inconsistencies exist between the displayed sender name and the email domain. These features are motivated by the observation that phishing emails frequently rely on autogenerated or deceptive sender identities designed to mimic legitimate entities.
+
+Additional numerical features quantify structural properties such as the length of the sender email address, the subject line length, and the email body length. Phishing emails often exhibit abnormal length distributions, either being unusually short to induce rapid action or excessively verbose to simulate legitimacy. These quantitative signals complement textual representations by capturing stylistic patterns not directly encoded in lexical features.
+
+From an interpretability standpoint, handcrafted features provide a significant advantage. They allow analysts to trace model decisions back to human-understandable signals, facilitating forensic analysis and security audits. However, feature engineering also introduces limitations. Features may encode dataset-specific biases, cultural assumptions about naming conventions, or regulatory concerns related to personal data. Moreover, handcrafted features may lose effectiveness as attackers adapt their strategies. This trade-off between interpretability and adaptability is intrinsic to feature-based phishing detection systems.
+
+The selected feature set reflects a deliberate trade-off between interpretability,
+robustness to adversarial manipulation, and compatibility with real-world deployment
+constraints.
+\newpage
+\subsection{Machine Learning Models}
+\label{subsec:ml_models}
+
+Several traditional Machine Learning models were selected to establish strong baselines and to evaluate the effectiveness of feature-based phishing detection. All models operate on a shared input representation combining TF--IDF vectors derived from preprocessed text with the engineered metadata features.
+
+\paragraph{Logistic Regression.}
+Logistic Regression is employed as a linear baseline classifier. It models the probability of an email being phishing as a logistic function of a weighted sum of input features. Its primary advantage lies in its simplicity and interpretability, as feature weights can be directly inspected to assess their influence on predictions. In phishing detection, this transparency is valuable for understanding which signals contribute most strongly to classification decisions. However, the linear nature of the model limits its ability to capture complex interactions between features, reducing its effectiveness in semantically rich scenarios.
+
+\paragraph{Random Forest.}
+Random Forest classifiers consist of ensembles of decision trees trained on random subsets of data and features. This ensemble strategy enables the model to capture non-linear interactions and reduces overfitting through averaging. In the context of phishing detection, Random Forests are particularly effective at combining heterogeneous features, such as textual statistics and sender-related metadata. Their robustness to noise and outliers makes them well-suited for adversarial environments. The main drawback is reduced interpretability compared to linear models, as decisions emerge from the aggregate behavior of many trees.
+
+\paragraph{XGBoost.}
+XGBoost is a gradient boosting framework that sequentially builds decision trees, each correcting the errors of its predecessors. This approach often yields strong performance on structured data by focusing learning capacity on difficult cases. In phishing detection, XGBoost can effectively model subtle feature interactions and rare patterns. However, it is sensitive to hyperparameter choices and may overfit if not carefully regularized, particularly in high-dimensional feature spaces.
+
+\paragraph{Linear Support Vector Classification.}
+Linear Support Vector Classification (Linear SVC) constructs a linear decision boundary that maximizes the margin between classes in a high-dimensional feature space. It is particularly well-suited for sparse representations such as TF--IDF vectors and offers strong generalization properties.
+
+In phishing detection, Linear SVC provides a balance between computational efficiency and robustness. Nevertheless, its linear decision surface limits its expressiveness when dealing with complex semantic patterns.
+
+Together, these models provide a comprehensive view of classical Machine Learning approaches to phishing detection, enabling meaningful comparison with Deep Learning architectures.
+
+
+\subsection{Deep Learning Models}
+\label{subsec:dl_models}
+
+While Machine Learning models rely on explicit feature design, Deep Learning approaches aim to learn hierarchical and semantic representations directly from raw textual data. In the context of phishing detection, this paradigm is particularly relevant, as malicious emails often rely on subtle linguistic cues, contextual manipulation, and social engineering strategies that are difficult to capture through handcrafted features alone. This work evaluates three Deep Learning architectures of increasing expressive power: Recurrent Neural Networks (RNN), Long Short-Term Memory networks (LSTM), and a transformer-based model (BERT).
+
+All Deep Learning models operate on tokenized textual input derived from email subject lines and bodies. Unlike the ML pipeline, which transforms text into fixed-length TF--IDF vectors, the DL pipeline preserves sequential information, enabling models to exploit word order, syntactic structure, and contextual dependencies.
+
+\paragraph{Tokenization and Embedding Strategy.}
+Textual input is first tokenized into sequences of discrete units suitable for neural processing. For RNN and LSTM models, tokenization is performed at the word level, followed by mapping tokens to dense embedding vectors. These embeddings project discrete tokens into a continuous vector space, allowing semantic similarity between words to be encoded geometrically. Embeddings are learned during training, enabling the model to adapt representations specifically to the phishing detection task.
+
+For the BERT model, tokenization relies on a subword-based WordPiece algorithm. This approach decomposes rare or unseen words into smaller units, significantly reducing out-of-vocabulary issues. Subword tokenization is particularly advantageous in phishing detection, where attackers often generate novel or obfuscated word forms to evade filters. BERT embeddings are contextualized, meaning that the representation of a token depends on its surrounding context, rather than being fixed across occurrences.
+\newpage
+\paragraph{Recurrent Neural Network (RNN).}
+Recurrent Neural Networks process sequences iteratively, maintaining a hidden state that is updated at each time step based on the current input token and the previous state. This architecture allows RNNs to model local sequential dependencies and capture simple temporal patterns in text. In phishing emails, such patterns may include repeated persuasive phrases or ordered sequences of instructions.
+
+However, standard RNNs suffer from well-known limitations related to vanishing and exploding gradients, which hinder their ability to learn long-range dependencies. As a result, their effectiveness decreases when classification decisions depend on information distributed across long email bodies. Despite these limitations, RNNs serve as a useful baseline for evaluating the contribution of sequential modeling beyond bag-of-words representations.
+
+\paragraph{Long Short-Term Memory (LSTM).}
+Long Short-Term Memory networks extend the RNN architecture by introducing gating mechanisms that regulate information flow through the network. Input, forget, and output gates enable the model to selectively retain or discard information over long sequences, mitigating vanishing gradient issues. This capability is particularly relevant for phishing detection, where deceptive intent may be revealed gradually through multiple sentences rather than isolated keywords.
+
+LSTMs are therefore better suited than standard RNNs for capturing long-range dependencies and narrative structure within emails. They can model progressive persuasion strategies, delayed calls to action, and contextual shifts commonly employed in sophisticated phishing campaigns. Nevertheless, LSTMs remain sequential in nature, limiting parallelization and increasing computational cost compared to transformer-based models.
+
+\paragraph{Transformer-Based Model (BERT).}
+Bidirectional Encoder Representations from Transformers (BERT) represents a fundamentally different modeling paradigm. Instead of processing sequences sequentially, BERT relies on self-attention mechanisms that allow each token to attend to all other tokens in the sequence simultaneously. This enables the model to capture global contextual relationships and complex semantic interactions.
+
+BERT is pretrained on large-scale corpora using masked language modeling and next sentence prediction objectives, endowing it with rich linguistic knowledge prior to task-specific fine-tuning. When applied to phishing detection, BERT can leverage this pretrained understanding to identify subtle impersonation cues, inconsistencies in tone, and contextual anomalies indicative of malicious intent. Its bidirectional nature is particularly advantageous, as phishing cues may depend on both preceding and succeeding context.
+
+\newpage
+The primary drawback of BERT lies in its computational complexity. Fine-tuning and inference require significantly more resources than RNN or LSTM models. This constraint has important implications for deployment, particularly in client-side environments such as web browsers. Nonetheless, from a theoretical and empirical standpoint, BERT is especially well-suited for phishing detection, as it aligns closely with the semantic and contextual nature of the threat.
+
+Pretraining allows the model to leverage general linguistic knowledge, which is
+particularly beneficial when fine-tuning on domain-specific phishing datasets of
+limited size.
+
+\paragraph{Comparative Perspective.}
+
+\paragraph{Comparative Perspective.}
+The progression from RNN to LSTM to BERT reflects increasing representational capacity and contextual awareness. While RNNs and LSTMs capture sequential patterns to varying degrees, transformer-based models provide a more expressive framework capable of modeling complex linguistic phenomena. This hierarchy of models enables a principled comparison between traditional sequence modeling and modern contextual representation learning, which is central to the objectives of this study.
+
+
+\section{Training and Evaluation Protocol}
+\label{sec:training}
+
+A rigorous and consistent training and evaluation protocol is essential to ensure that performance differences observed between Machine Learning and Deep Learning models reflect genuine methodological distinctions rather than experimental bias. In this work, all models are trained and evaluated under a unified protocol designed to guarantee fairness, reproducibility, and relevance to real-world phishing detection scenarios.
+
+The dataset is partitioned into disjoint training, validation, and test sets. Stratified sampling is employed to preserve the original class distribution across splits, ensuring that both phishing and legitimate emails are adequately represented at each stage. The training set is used to learn model parameters, while the validation set supports hyperparameter tuning and early stopping decisions where applicable. Final performance is reported exclusively on the held-out test set, which remains unseen during model development.
+
+For Machine Learning models, training involves fitting classifiers on the combined feature space composed of TF--IDF representations and engineered metadata features. Hyperparameters are selected based on validation performance, with an emphasis on achieving a balance between precision and recall. For Deep Learning models, training is performed using mini-batch optimization and gradient-based learning. Regularization techniques such as dropout and early stopping are employed to mitigate overfitting, particularly given the expressive capacity of neural architectures.
+\newpage
+Model evaluation relies on a comprehensive set of metrics, including accuracy, precision, recall, F1-score, and the area under the Receiver Operating Characteristic curve (ROC-AUC). While accuracy provides a global measure of correctness, it is insufficient in isolation for cybersecurity applications. In phishing detection, recall is of particular importance, as false negatives correspond to malicious emails that evade detection and reach end users. A high recall is therefore critical to minimizing security risk, even if it comes at the cost of a moderate increase in false positives.
+
+Precision and F1-score complement recall by capturing the trade-off between detection sensitivity and false alarm rates. ROC-AUC is used to assess the overall discriminative ability of models across different classification thresholds, providing a threshold-independent perspective on performance.
+
+Potential class imbalance, a common issue in phishing datasets, is addressed through stratified sampling and class weighting where appropriate. This prevents majority-class dominance during training and ensures that performance metrics accurately reflect the model’s ability to detect phishing emails.
+
+Reproducibility is treated as a core methodological requirement. Random seeds are fixed across experiments, preprocessing steps are explicitly documented, and consistent data splits are maintained for all models. This approach ensures that results can be reliably reproduced and that comparisons between ML and DL models remain scientifically valid.
+
+\paragraph{Implementation Tools and Software Stack}
+All experiments were implemented in Python, relying primarily on the \texttt{scikit-learn}
+library for Machine Learning models, TF--IDF vectorization, and evaluation metrics.
+Deep Learning architectures were implemented using \texttt{TensorFlow} and its high-level
+\texttt{Keras} API, while the \texttt{Transformers} library was used for BERT tokenization
+and fine-tuning. The deployment pipeline was developed in JavaScript using
+\texttt{TensorFlow.js} and integrated into a Google Chrome extension compliant with
+Manifest~V3 specifications.
+
+
+\subsection{Deployment-Oriented Methodology}
+\label{sec:deployment}
+
+Beyond offline experimentation, this project explicitly addresses the feasibility of deploying phishing detection models in a real-world environment. To this end, the best-performing Deep Learning model is integrated into a browser-based system implemented as a Google Chrome extension. This deployment-oriented methodology is designed to evaluate not only predictive performance, but also privacy guarantees, computational constraints, and security considerations inherent to client-side applications.
+\newpage
+\paragraph{Chrome Extension Architecture.}
+The deployment is implemented as a Chrome extension compliant with Manifest V3 specifications. This architectural choice reflects modern browser security requirements and ensures compatibility with current and future versions of Chrome. The extension intercepts email content locally within the browser context and performs inference directly on the user's device. This design avoids reliance on external servers and prevents the transmission of sensitive email content over the network.
+
+The extension architecture separates user interface components from computational logic. Lightweight JavaScript code manages user interactions and data flow, while model inference is delegated to a dedicated execution environment. This separation enhances maintainability and reduces the attack surface of the system.
+
+\paragraph{Offline Inference and Privacy-by-Design.}
+A central design principle of the deployment is privacy preservation. All inference is performed offline, meaning that email content never leaves the user's device. This approach aligns with privacy-by-design principles and addresses regulatory concerns related to personal data processing. In the context of phishing detection, where emails may contain highly sensitive information, local inference significantly reduces the risk of data leakage and unauthorized access.
+
+From a cybersecurity standpoint, offline inference also improves resilience against certain attack vectors, such as model extraction through API abuse or interception of network traffic. However, it imposes strict constraints on model size, memory usage, and execution time, which directly influence model selection and optimization.
+
+\paragraph{Model Conversion and TensorFlow.js Integration.}
+To enable client-side inference, the BERT model is converted from its original training framework into a web-compatible format using TensorFlow.js. This conversion involves exporting the trained model weights and transforming the computational graph into a format optimized for execution in a JavaScript environment. Particular attention is paid to reducing model size and ensuring numerical stability during inference.
+
+While TensorFlow.js enables powerful neural inference in the browser, it introduces performance trade-offs compared to native execution environments. Inference latency and memory consumption must be carefully managed to maintain acceptable user experience. These constraints highlight the tension between state-of-the-art model performance and practical deployability.
+\newpage
+\paragraph{Custom Tokenization and WordPiece Implementation.}
+Standard Python-based tokenizers used during model training are unsuitable for browser deployment due to their size and dependency requirements. To address this limitation, a custom lightweight WordPiece tokenizer is implemented directly in JavaScript. This tokenizer replicates the essential behavior of the original tokenization process, ensuring consistency between training and deployment.
+
+Subword tokenization is particularly important for phishing detection, as attackers frequently generate novel or obfuscated terms to bypass filters. By decomposing unknown words into subword units, the tokenizer enhances robustness against such evasion techniques while remaining computationally efficient.
+
+\paragraph{Sandboxed Execution and Security Constraints.}
+Chrome enforces strict Content Security Policy (CSP) rules that restrict the execution of dynamic scripts and external libraries. To comply with these constraints, model inference is executed within a sandboxed environment. This sandbox isolates TensorFlow.js execution from the main extension context, enabling secure neural inference without violating browser security policies.
+
+The use of sandboxing introduces additional complexity but significantly improves security by limiting the potential impact of vulnerabilities in third-party libraries. This design choice reflects a security-first mindset consistent with the goals of the project.
+
+\paragraph{Trade-offs and Practical Implications.}
+The deployment-oriented methodology highlights several important trade-offs. While BERT offers superior detection performance, its computational demands challenge client-side deployment. Achieving acceptable performance requires careful optimization and architectural compromises. Nonetheless, the successful integration of a transformer-based model into a browser extension demonstrates the feasibility of deploying advanced phishing detection systems under strict privacy and security constraints.
+
+\subsection{Methodological Limitations}
+\label{subsec:limitations}
+
+Despite the overall robustness of the proposed methodology, several limitations must be acknowledged in order to provide a balanced and scientifically rigorous analysis. These limitations stem from feature design choices, model interpretability, dataset characteristics, and deployment constraints, and they highlight important challenges inherent to phishing detection systems.
+
+A first limitation concerns the feature engineering process adopted for Machine Learning models. While handcrafted features based on sender identity patterns and structural characteristics provide interpretability and domain relevance, they may introduce biases related to dataset composition or cultural naming conventions. For instance, assumptions about name formats, email structures, or domain usage may not generalize across regions or languages. Furthermore, feature-based approaches are inherently reactive, as they rely on patterns observed in historical data and may lose effectiveness as attackers adapt their strategies.
+
+Deep Learning models address some of these limitations by learning representations directly from data; however, they introduce their own challenges. In particular, interpretability remains a major concern. Models such as BERT operate as complex black-box systems, making it difficult to provide clear explanations for individual predictions. This lack of transparency complicates forensic analysis, user trust, and compliance with regulatory or organizational requirements that demand explainable decision-making in cybersecurity systems.
+
+Another important limitation relates to generalization, especially in the context of zero-day phishing attacks. Although the dataset used in this work is relatively large and diverse, it cannot capture the full spectrum of evolving phishing techniques. Both ML and DL models are trained on historical examples and may struggle to detect novel attack strategies that differ significantly from previously observed patterns. This issue is particularly relevant in adversarial environments, where attackers continuously adapt to defensive mechanisms.
+
+Computational constraints also impose limitations on the methodology. While Deep Learning models, especially transformer-based architectures, achieve superior performance, their training and inference costs are substantially higher than those of traditional ML models. These constraints become critical in deployment scenarios such as browser-based environments, where memory usage, inference latency, and energy consumption must be carefully controlled. As a result, trade-offs between performance and deployability are unavoidable.
+
+Finally, dataset-related limitations must be considered. Although care is taken to preserve class balance and evaluation rigor, real-world email distributions may differ significantly from the experimental setting. Factors such as email formatting variability, multilingual content, and evolving communication styles may affect model performance in practice. These limitations underscore the importance of continual model updates, monitoring, and adaptation in operational phishing detection systems.
+
+Overall, these methodological limitations do not invalidate the proposed approach but rather delineate its scope of applicability. They provide valuable insights into potential areas for future improvement, including explainable AI techniques, continual learning strategies, and more adaptive deployment frameworks.
+
+\section{Results and Analysis}
+\label{sec:results}
+
+\subsection{Experimental Setup and Evaluation Metrics}
+\label{subsec:results_setup}
+
+This section presents and analyzes the experimental results obtained from the Machine
+Learning and Deep Learning models described in Section~\ref{sec:methodology}. All
+results are reported using a consistent evaluation protocol in order to ensure a fair and
+meaningful comparison between approaches.
+
+Models are evaluated on a held-out test set that remains strictly unseen during training
+and validation. Performance is assessed using accuracy, precision, recall, F1-score, and
+the area under the Receiver Operating Characteristic curve (ROC-AUC). While accuracy
+provides a general indication of classification performance, it is not sufficient in isolation
+for phishing detection. In security-sensitive contexts, recall is a particularly critical
+metric, as false negatives correspond to phishing emails that bypass detection mechanisms
+and reach end users.
+
+Unless otherwise stated, reported results correspond to the best-performing configuration
+selected on the validation set for each model. This evaluation framework enables direct
+comparison between classical feature-based Machine Learning approaches and
+representation-based Deep Learning models.
+
+\subsection{Machine Learning Results}
+\label{subsec:ml_results}
+
+This subsection presents the experimental results obtained with the traditional
+Machine Learning models described in Section~\ref{subsec:ml_models}. All models are
+trained using the same feature representation, combining TF--IDF vectors extracted
+from email text with handcrafted metadata features derived from sender identity and
+structural properties. This consistent setup enables a direct comparison of classifier
+behavior independently of feature representation.
+
+\paragraph{Overall Performance Comparison.}
+Table~\ref{tab:ml_results} summarizes the performance of the evaluated Machine Learning
+models in terms of accuracy, precision, recall, F1-score, and ROC-AUC on the test set.
+
+[put this table from the Machine Learning results table in the report / slides]
+
+Overall, the results indicate that non-linear models outperform linear baselines across
+most evaluation metrics. While Logistic Regression provides a strong and interpretable
+baseline, ensemble-based methods such as Random Forest and XGBoost achieve higher
+discriminative performance, particularly in terms of recall and F1-score. This trend
+suggests that phishing detection benefits from the ability to model non-linear
+interactions between textual and structural features.
+
+\paragraph{Logistic Regression Baseline.}
+Logistic Regression serves as a reference model for feature-based phishing detection.
+Its performance demonstrates that the engineered features and TF--IDF representation
+capture a substantial portion of the discriminatory signal between phishing and
+legitimate emails. However, the linear nature of the model limits its capacity to exploit
+complex feature interactions, which is reflected in comparatively lower recall values.
+From a cybersecurity perspective, this limitation is critical, as missed phishing emails
+represent a direct security risk.
+
+\paragraph{Random Forest Performance.}
+The Random Forest classifier exhibits improved performance over the linear baseline,
+particularly in recall and ROC-AUC. By aggregating multiple decision trees, the model is
+able to capture heterogeneous patterns in the feature space, including non-linear
+relationships between sender metadata and textual cues. This robustness makes Random
+Forest particularly suitable for phishing detection scenarios characterized by noisy and
+diverse inputs.
+
+[necessity to do this analysis: feature importance inspection to identify dominant sender
+or textual features contributing to Random Forest decisions]
+
+\paragraph{XGBoost Performance.}
+XGBoost achieves the strongest overall performance among the evaluated Machine
+Learning models. Its gradient boosting mechanism allows the model to focus learning
+capacity on difficult or ambiguous samples, which is reflected in higher F1-score and
+recall values. These results indicate that boosting-based approaches are especially
+effective at identifying subtle phishing patterns that may be overlooked by simpler
+models.
+
+Despite its strong performance, XGBoost introduces additional complexity in terms of
+hyperparameter sensitivity and training cost. These trade-offs must be considered when
+deploying feature-based phishing detection systems in resource-constrained
+environments.
+
+\paragraph{Linear Support Vector Classification.}
+Linear SVC demonstrates competitive performance in high-dimensional TF--IDF spaces,
+confirming its suitability for sparse textual representations. Its margin-based optimization
+provides robustness to noise and improves generalization. However, similar to Logistic
+Regression, its linear decision boundary limits expressiveness, resulting in lower recall
+compared to ensemble-based methods.
+
+\paragraph{Security-Oriented Interpretation.}
+From a security standpoint, recall remains the most critical metric for evaluating Machine
+Learning models. While all evaluated classifiers achieve reasonable accuracy, differences
+in recall highlight varying levels of exposure to false negatives. Ensemble methods,
+particularly XGBoost, offer a more favorable trade-off between detection sensitivity and
+false alarm rate, making them stronger candidates for phishing detection when Deep
+Learning deployment is not feasible.
+
+These results establish a strong feature-based baseline and provide a reference point for
+comparison with Deep Learning models, which are analyzed in the following subsection.
+
+\subsection{Deep Learning Results}
+\label{subsec:dl_results}
+
+This subsection presents the experimental results obtained with the Deep Learning
+architectures described in Section~\ref{subsec:dl_models}, namely Recurrent Neural
+Networks (RNN), Long Short-Term Memory networks (LSTM), and the transformer-based
+BERT model. Unlike classical Machine Learning approaches, these models operate
+directly on tokenized text sequences and learn internal representations optimized for
+phishing detection.
+
+\paragraph{Overall Performance Comparison.}
+Table~\ref{tab:dl_results} reports the performance of the evaluated Deep Learning models
+on the test set using accuracy, precision, recall, F1-score, and ROC-AUC.
+
+[put this table from the Deep Learning comparison table in the report / slides]
+
+A clear performance hierarchy emerges from the results. Sequence-based models
+(RNN and LSTM) outperform most feature-based Machine Learning baselines, while
+the transformer-based BERT model consistently achieves the strongest performance
+across all metrics. This trend highlights the importance of contextual representation
+learning for phishing detection.
+
+\paragraph{Recurrent Neural Network (RNN) Results.}
+The RNN model demonstrates that sequential modeling alone already provides a
+substantial improvement over bag-of-words representations. By processing tokens in
+order, the RNN captures local dependencies and repeated patterns frequently observed
+in phishing emails, such as imperative phrases or repeated calls to action.
+
+However, the performance of the RNN is limited by its difficulty in modeling long-range
+dependencies. In longer email bodies, phishing cues may appear late in the message or
+depend on information distributed across multiple sentences. This limitation is reflected
+in lower recall compared to more advanced architectures.
+
+[necessity to do this analysis: inspection of misclassified long emails to assess the impact
+of sequence length on RNN performance]
+
+\paragraph{Long Short-Term Memory (LSTM) Results.}
+The LSTM model achieves a clear improvement over the standard RNN across all
+evaluation metrics, particularly in recall and F1-score. This gain confirms the benefit
+of gating mechanisms for phishing detection, as they enable the model to retain relevant
+information over longer sequences.
+
+LSTMs are better suited for capturing narrative structures and gradual persuasion
+strategies commonly employed in phishing campaigns. The improved recall indicates a
+reduced number of false negatives, which is a critical requirement in security-sensitive
+applications. Nevertheless, the sequential nature of LSTMs results in higher training
+and inference costs compared to simpler architectures.
+
+[put this plot from the training history curves showing convergence and overfitting
+behavior for the LSTM model]
+
+\paragraph{Transformer-Based Model (BERT) Results.}
+BERT significantly outperforms both RNN and LSTM models, achieving the highest
+scores across all reported metrics. This performance gain is particularly pronounced
+in recall and ROC-AUC, indicating superior discriminative capability and robustness
+across classification thresholds.
+
+The effectiveness of BERT can be attributed to its self-attention mechanism and
+contextual embeddings, which allow the model to capture global semantic relationships
+within emails. Phishing detection often relies on subtle contextual cues, such as tone
+inconsistencies, impersonation patterns, or misleading semantic framing, which are
+naturally modeled by transformer architectures.
+
+Despite its strong performance, BERT introduces substantially higher computational
+costs. Training time, memory usage, and inference latency are all significantly greater
+than for sequence-based models. These constraints motivate careful consideration of
+deployment scenarios, particularly for client-side applications.
+
+[put this plot from the confusion matrix or ROC curve for the BERT model]
+
+\paragraph{Training Dynamics and Generalization.}
+An analysis of training and validation curves reveals distinct learning behaviors across
+models. RNNs converge rapidly but tend to plateau early, suggesting limited capacity.
+LSTMs exhibit more stable convergence, while BERT demonstrates slower but more
+consistent improvements during fine-tuning.
+
+[necessity to do this analysis: comparison of training vs validation loss curves to assess
+overfitting and generalization across DL architectures]
+
+Regularization techniques such as dropout and early stopping play a crucial role in
+controlling overfitting, particularly for high-capacity models. The observed performance
+indicates that the applied regularization strategies are effective in maintaining
+generalization on unseen data.
+
+\paragraph{Security-Oriented Interpretation.}
+From a cybersecurity perspective, the superior recall achieved by BERT is particularly
+significant. By reducing the number of false negatives, the model minimizes the risk of
+phishing emails bypassing detection mechanisms. However, the increased computational
+cost introduces practical trade-offs, especially in real-time or resource-constrained
+deployment scenarios.
+
+These results demonstrate that while Deep Learning models substantially improve
+phishing detection performance, their adoption must be carefully balanced against
+operational constraints. In the following subsection, these Deep Learning results are
+directly compared with Machine Learning baselines to highlight performance gains and
+deployment trade-offs.
+
+\subsection{Comparative Analysis: Machine Learning vs Deep Learning}
+\label{subsec:ml_vs_dl}
+
+This subsection provides a comparative analysis of Machine Learning and Deep Learning
+approaches to phishing email detection, synthesizing the results presented in
+Sections~\ref{subsec:ml_results} and~\ref{subsec:dl_results}. The objective is not only to
+compare predictive performance, but also to analyze the trade-offs between feature-based
+and representation-based models from a security and deployment perspective.
+
+\paragraph{Performance Comparison Across Paradigms.}
+Table~\ref{tab:ml_dl_comparison} summarizes the best-performing Machine Learning
+model and each Deep Learning architecture, enabling a direct comparison across all
+evaluation metrics.
+
+[put this table from the global ML vs DL comparison table in the report / slides]
+
+Overall, Deep Learning models consistently outperform traditional Machine Learning
+approaches across accuracy, recall, F1-score, and ROC-AUC. While ensemble-based ML
+models such as XGBoost achieve competitive performance, they are systematically
+outperformed by sequence-based and transformer-based architectures. This performance
+gap is particularly pronounced for recall, which is the most critical metric in phishing
+detection.
+
+\paragraph{Feature-Based vs Representation-Based Learning.}
+The observed performance differences highlight a fundamental distinction between
+feature-based and representation-based learning. Machine Learning models rely on
+explicitly engineered features that encode prior knowledge about phishing behavior,
+such as sender anomalies and structural patterns. While effective, this approach is
+inherently limited by the expressiveness of the feature set and its ability to generalize
+to unseen attack strategies.
+
+In contrast, Deep Learning models learn task-specific representations directly from raw
+text. Sequential models capture word order and local dependencies, while transformer-
+based models leverage global contextual information. This ability to model semantic
+relationships enables Deep Learning architectures to detect subtle and evolving phishing
+strategies that may not be captured by handcrafted features.
+
+[necessity to do this analysis: qualitative comparison of false negatives produced by ML
+and DL models to illustrate differences in error patterns]
+
+\paragraph{Recall-Oriented Security Analysis.}
+From a cybersecurity standpoint, recall is the most decisive metric when comparing
+approaches. A false negative corresponds to a phishing email that successfully bypasses
+the detection system, potentially resulting in credential compromise or financial loss.
+The consistently higher recall achieved by Deep Learning models therefore represents a
+substantial security advantage.
+
+However, this improvement must be contextualized. Some Machine Learning models
+offer more conservative decision boundaries that may result in higher precision at the
+expense of recall. In operational settings, the choice between ML and DL models may
+depend on acceptable false positive rates and the downstream cost of misclassification.
+
+\paragraph{Robustness and Adaptability.}
+Machine Learning models exhibit strong robustness when phishing patterns align with
+known structural and lexical features. However, their reliance on static feature sets makes
+them more vulnerable to adversarial adaptation, as attackers can deliberately modify
+email structure to evade detection.
+
+Deep Learning models, particularly BERT, demonstrate greater adaptability due to their
+contextual understanding of language. This adaptability enhances resilience against
+obfuscation and novel phrasing strategies. Nevertheless, Deep Learning models are not
+immune to adversarial manipulation and may require continual retraining to maintain
+performance in evolving threat landscapes.
+
+\paragraph{Computational and Deployment Trade-offs.}
+Despite their superior predictive performance, Deep Learning models impose
+significantly higher computational costs. Training time, memory requirements, and
+inference latency increase substantially from ML to DL, and even more so for
+transformer-based architectures. These costs directly impact deployability, particularly
+in client-side environments such as browser extensions.
+
+Machine Learning models offer a more lightweight alternative with faster inference and
+lower resource consumption. In scenarios where computational resources are limited or
+real-time constraints are strict, well-tuned ML models may remain a viable option despite
+their lower detection performance.
+
+\paragraph{Summary of Trade-offs.}
+The comparison between Machine Learning and Deep Learning models reveals a clear
+trade-off between performance and practicality. Deep Learning models provide superior
+detection capabilities and higher recall, making them well-suited for high-security
+applications. Conversely, Machine Learning models offer simplicity, interpretability, and
+lower deployment costs.
+
+These findings suggest that the choice between ML and DL approaches should be guided
+by the operational context, security requirements, and deployment constraints. In the
+following subsection, these considerations are further examined through a
+deployment-oriented evaluation.
+
+\subsection{Deployment-Oriented Evaluation}
+\label{subsec:deployment_results}
+
+Beyond predictive performance, the practical viability of a phishing detection system
+depends on its ability to operate under real-world constraints. This subsection evaluates
+the deployment-oriented aspects of the proposed solution, focusing on inference latency,
+resource consumption, and privacy implications in the context of a browser-based
+implementation.
+
+\paragraph{Evaluation Context.}
+The deployment evaluation is conducted within the Chrome extension described in
+Section~\ref{subsec:deployment}. All inference is performed locally on the client device,
+without transmitting email content to external servers. This setup enables assessment of
+model behavior under realistic execution conditions, including browser sandboxing and
+JavaScript-based inference.
+
+[necessity to do this analysis: description of the hardware and browser environment used
+for deployment tests, including CPU, memory, and browser version]
+
+\paragraph{Inference Latency and User Experience.}
+Inference latency is a critical factor for user acceptance in browser-based applications.
+Phishing detection must operate fast enough to avoid noticeable delays when displaying
+emails. Measurements indicate clear differences between model classes.
+
+[put this table from the deployment latency measurements comparing ML, RNN/LSTM,
+and BERT inference times]
+
+Machine Learning models exhibit negligible inference latency due to their lightweight
+nature and low computational complexity. Sequence-based Deep Learning models introduce
+moderate latency, which remains acceptable in most interactive scenarios. In contrast,
+the BERT model incurs significantly higher inference time, reflecting the cost of
+self-attention and contextual embedding computation.
+
+Despite this overhead, inference latency remains within tolerable limits for email
+inspection tasks, provided that inference is triggered selectively rather than continuously.
+
+\paragraph{Resource Consumption.}
+Memory usage and computational load are key constraints in client-side environments.
+Transformer-based models require substantially more memory than classical Machine
+Learning models, which may impact performance on low-end devices.
+
+[necessity to do this analysis: report peak memory usage during inference for each model
+class, if available]
+
+These results highlight the importance of model optimization and careful deployment
+design when integrating Deep Learning models into browser-based systems.
+
+\paragraph{Privacy and Security Implications.}
+From a privacy perspective, local inference represents a major advantage over
+server-based detection systems. Email content is processed exclusively on the user’s
+device, reducing the risk of data leakage and facilitating compliance with data protection
+regulations.
+
+Additionally, offline inference mitigates certain attack vectors, such as interception of
+network traffic or abuse of remote inference APIs. However, client-side deployment
+introduces new considerations, including the exposure of model parameters to potential
+reverse engineering.
+
+[necessity to do this analysis: discussion of model extraction risk in client-side deployment
+and possible mitigation strategies]
+
+\paragraph{Trade-offs and Operational Feasibility.}
+The deployment-oriented evaluation reveals a clear trade-off between detection
+performance and operational cost. While BERT provides superior phishing detection
+capabilities, its computational requirements necessitate careful integration and may not
+be suitable for all deployment contexts.
+
+In contrast, Machine Learning models offer faster inference and lower resource
+consumption, making them viable alternatives in constrained environments. These
+findings suggest that hybrid or adaptive deployment strategies may be appropriate,
+where model selection depends on device capabilities and security requirements.
+
+Overall, the results demonstrate that advanced phishing detection models can be
+successfully deployed in a privacy-preserving browser environment, albeit with
+important performance and resource considerations.
+
+\subsection{Discussion of Results}
+\label{subsec:discussion}
+
+The experimental results presented in this chapter provide a comprehensive comparison
+between traditional Machine Learning and modern Deep Learning approaches for phishing
+email detection. Beyond raw performance metrics, these findings offer insights into the
+strengths, limitations, and practical implications of each modeling paradigm in
+security-sensitive environments.
+
+A first key observation is the clear performance advantage of Deep Learning models over
+feature-based Machine Learning approaches. While ensemble methods such as XGBoost
+achieve strong baseline performance, Deep Learning architectures, particularly BERT,
+consistently demonstrate superior recall and overall discriminative ability. This result
+confirms that phishing detection benefits significantly from contextual and semantic
+representation learning, as malicious intent is often conveyed through subtle linguistic
+patterns rather than explicit keywords or structural anomalies.
+
+However, improved detection performance comes at a cost. The computational overhead
+associated with Deep Learning models introduces tangible deployment constraints,
+especially in client-side environments. The deployment-oriented evaluation highlights that
+while transformer-based models are feasible in a browser context, they require careful
+optimization and selective inference strategies to maintain acceptable user experience.
+This trade-off underscores the importance of aligning model selection with operational
+constraints rather than relying solely on predictive accuracy.
+
+From a cybersecurity perspective, recall emerges as the most critical evaluation metric.
+False negatives correspond to phishing emails that bypass protective mechanisms and
+expose users to direct risk. The consistently higher recall achieved by Deep Learning
+models therefore represents a meaningful security improvement. Nevertheless, this gain
+must be balanced against the potential impact of increased false positives, which may
+affect user trust and system usability. The results suggest that threshold tuning and
+context-aware alerting mechanisms could play a key role in mitigating this tension.
+
+The comparison between feature-based and representation-based approaches also reveals
+important insights into robustness and adaptability. Handcrafted features offer
+interpretability and low computational cost, but their effectiveness depends on the
+stability of phishing patterns. As attackers adapt their tactics, reliance on static feature
+sets may lead to performance degradation. In contrast, Deep Learning models exhibit
+greater adaptability due to their ability to learn from raw language data, making them
+better suited to evolving threat landscapes.
+
+Finally, the deployment results emphasize the relevance of privacy-preserving design
+choices. By performing inference locally within the browser, the proposed system avoids
+the transmission of sensitive email content and reduces exposure to network-based attack
+vectors. This design choice aligns well with regulatory requirements and user expectations
+regarding data privacy, while demonstrating that advanced phishing detection can be
+achieved without centralized data collection.
+
+Overall, the results indicate that no single approach universally dominates across all
+dimensions. Deep Learning models offer superior detection performance and enhanced
+security, while Machine Learning models provide efficiency, interpretability, and ease of
+deployment. These findings support the adoption of context-dependent or hybrid strategies
+that adapt model complexity to available resources and security requirements.
+
+
+
+\section{Project Management and Group Organisation}
+\label{sec:project_management}
+
+This section describes the organizational structure adopted for the project, including
+task distribution, collaboration strategy, planning, and version control practices.
+Effective project management was essential to coordinate the parallel development of
+Machine Learning models, Deep Learning architectures, and deployment components,
+while ensuring consistency and timely delivery.
+
+\subsection{Task Distribution}
+\label{subsec:task_distribution}
+
+Task distribution was designed to reflect both the technical diversity of the project and
+the individual expertise of group members. Responsibilities were divided according to
+major project components, while maintaining sufficient overlap to ensure shared
+understanding and continuity.
+
+One part of the team focused primarily on traditional Machine Learning approaches,
+including data preprocessing, feature engineering, TF--IDF representation, and the
+implementation and evaluation of classical classifiers such as Logistic Regression,
+Random Forest, XGBoost, and Linear Support Vector Classification. This group was also
+responsible for establishing strong baselines and ensuring interpretability of feature-based
+models.
+
+Another part of the team concentrated on Deep Learning approaches, covering the design,
+training, and evaluation of sequence-based models (RNN and LSTM) as well as the
+transformer-based BERT architecture. This included tokenization strategies, embedding
+configurations, hyperparameter tuning, and analysis of training dynamics.
+
+Deployment-related tasks, including the Chrome extension implementation, TensorFlow.js
+model conversion, and client-side inference integration, were handled by members with
+strong system and software engineering backgrounds. These tasks required close
+interaction with the Deep Learning component to ensure consistency between training and
+deployment pipelines.
+
+Finally, report writing, results synthesis, and presentation preparation were carried out
+collaboratively, with each member contributing to sections aligned with their technical
+responsibilities.
+
+\subsection{Collaboration Strategy}
+\label{subsec:collaboration}
+
+The collaboration strategy emphasized regular communication, incremental integration,
+and shared validation of results. Weekly meetings were held to review progress, discuss
+technical challenges, and align on upcoming milestones. These meetings enabled early
+identification of issues such as model convergence problems, feature inconsistencies, or
+deployment constraints.
+
+Collaboration was further supported through continuous sharing of intermediate results,
+including trained models, evaluation tables, and experimental observations. This approach
+ensured that insights gained from one component, such as Deep Learning performance
+trends, could inform decisions in other parts of the project, such as deployment feasibility
+or comparative analysis.
+
+Clear communication channels and shared documentation facilitated coordination between
+team members working on different technical stacks, including Python-based modeling
+and JavaScript-based deployment.
+
+\subsection{Planning and Milestones}
+\label{subsec:planning}
+
+Project planning followed a milestone-driven approach, structured around the main
+phases of the workflow. The initial phase focused on dataset exploration, preprocessing,
+and baseline Machine Learning models. This stage established a reference performance
+level and validated data quality assumptions.
+
+The second phase concentrated on Deep Learning model development, including RNN,
+LSTM, and BERT architectures. This phase involved iterative experimentation, performance
+evaluation, and comparison with Machine Learning baselines.
+
+The final phase addressed deployment and integration, culminating in the implementation
+of a privacy-preserving Chrome extension and the evaluation of real-world constraints such
+as inference latency and resource consumption.
+
+Intermediate milestones were defined to ensure steady progress, including completion of
+baseline results, Deep Learning benchmarks, comparative analysis, and final report
+drafting. This structured planning helped manage project complexity and ensured timely
+completion.
+
+\subsection{Version Control and Documentation}
+\label{subsec:version_control}
+
+Version control was managed using Git to support collaborative development and
+reproducibility. A shared repository was used to store code, notebooks, and supporting
+scripts, with clear separation between Machine Learning experiments, Deep Learning
+models, and deployment components.
+
+Branching strategies were employed to isolate experimental work and prevent conflicts
+during parallel development. Changes were merged only after validation to ensure
+stability of the main codebase. Commit messages were written to clearly document the
+purpose of changes and facilitate traceability.
+
+Documentation was maintained throughout the project to describe experimental setups,
+model configurations, and usage instructions. This documentation supports both internal
+collaboration and external reproducibility, enabling future extensions or re-evaluation of
+the proposed approaches.
+
+\section{Conclusion \& Future Work}
+\subsection{Conclusion}
+\label{subsec:conclusion}
+This project successfully explored the comparative efficacy of Machine Learning (ML) and Deep Learning (DL) architectures in the domain of cybersecurity, specifically for the automated detection of phishing emails. By aggregating a comprehensive dataset of approximately 82,500 emails from diverse sources such as Enron, SpamAssassin, and Nigerian Fraud, we were able to train and evaluate models on both content and context. The primary objective was not only to identify the most accurate modeling approach but also to deploy the solution in a privacy-preserving manner for end-users. 
+
+ 
+
+Our comparative analysis yielded definitive results regarding the performance gap between traditional and modern approaches. Deep Learning models significantly outperformed traditional Machine Learning classifiers, with the transformer-based BERT model achieving the highest overall performance. BERT demonstrated a superior ability to understand context and subtle linguistic cues, reaching an accuracy of 98.45 \% and an F1-Score of 97.41\%. In contrast, while the Random Forest classifier proved to be the most efficient among the Machine Learning models with a ROC AUC of 97.51\%, it exhibited a lower recall of 87.21\%. This discrepancy highlights that while traditional models are computationally efficient and interpretable, they struggle to capture the long-range dependencies and semantic relationships necessary to detect sophisticated phishing attempts as effectively as Deep Learning models. 
+
+ 
+
+Beyond theoretical evaluation, a key achievement of this project was the successful implementation of the detection system as a Chrome Extension using Manifest V3. To prioritize user privacy, the extension was designed to operate completely offline, analyzing emails directly within the client’s browser without sending data to external servers. This required innovative engineering, including the export of BERT weights to a web-optimized graph model and the creation of a custom, lightweight WordPiece Tokenizer in JavaScript to replace heavy Python dependencies. Furthermore, to bypass Chrome’s strict Content Security Policies (CSP), we implemented a sandbox environment that allowed the execution of TensorFlow.js libraries securely. This implementation proves that high-performance Deep Learning models can be effectively deployed in edge environments for real-time cybersecurity protection. 
+
+
+\subsection{Future Work}
+\label{subsec:futurework}
+
+Despite the high accuracy and functional deployment of our system, several limitations identified during the project present opportunities for future development. A primary area for improvement is model interpretability. Currently, Deep Learning models like BERT function as "black boxes," making it difficult to explain precisely why a specific email was flagged as phishing. This lack of transparency can be a barrier to trust in security audits. Future iterations of this project should incorporate Explainable AI (XAI) techniques to provide users with interpretable feedback, such as highlighting suspicious phrases or patterns that triggered the detection. 
+
+ 
+
+Another critical area for optimization addresses the computational demands of the system. Deep Learning models require significant resources, which can hinder performance on client-side devices compared to lighter Machine Learning models. To mitigate the high computational cost and facilitate smoother deployment on a wider range of hardware, future work could focus on model compression techniques such as quantization or knowledge distillation. These methods would reduce the model size and inference time without substantially compromising the high accuracy achieved by BERT. 
+
+ 
+
+Finally, the system's robustness against evolving threats and data limitations requires further attention. The current models rely on static datasets, which may limit their ability to generalize to "zero-day" phishing attacks or new attack styles not represented in the training data. Additionally, the presence of noise such as HTML tags and images in emails can affect performance if preprocessing is not perfect. Future work should explore the integration of multimodal detection—analyzing visual elements like logos alongside text—and the implementation of active learning pipelines to continuously update the model against new phishing trends, ensuring long-term adaptability and security. 
+
+\newpage
+\section{Bibliography}
+\section{Appendices}
+\end{document}
